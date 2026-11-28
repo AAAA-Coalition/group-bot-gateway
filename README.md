@@ -231,6 +231,81 @@ Related, from the same coalition:
 
 ---
 
+<!-- aaaa-os:bloc seaux-quota -->
+## 5. Daily request buckets on a shared free quota
+
+**What it cost.** One free quota of 1000 requests per UTC day, on one key,
+shared by several bots on two hosts. It ran out mid-morning, and every bot
+went mute until midnight UTC. Nobody knew who had consumed what: the proxy's
+access log carried neither the requested alias nor the caller.
+
+**Prior art, checked on 28 November 2026.** LiteLLM already limits spend and
+rate:
+[budgets and rate limits per key, user and team](https://docs.litellm.ai/docs/proxy/users)
+(`max_budget` in USD, reset by `budget_duration`; `rpm_limit` / `tpm_limit`),
+[provider budget routing](https://docs.litellm.ai/docs/proxy/provider_budget_routing)
+(`budget_limit` in USD per provider or deployment over a `time_period` such as
+`1d`), and [fallbacks](https://docs.litellm.ai/docs/proxy/reliability) to
+another model on errors such as a 429. What none of these does, and what
+`daily_buckets.py` adds:
+
+| LiteLLM | this hook |
+|---|---|
+| budgets in **dollars**; a free model costs $0 and never trips them | counts **requests per UTC day** on a $0 free quota |
+| per key / user / team / provider on one proxy | **buckets per usage**, split across hosts and entities sharing one quota |
+| over the limit: the request is refused (or a fallback runs after the error) | over the limit: the request is **rewritten to a local model** before any call |
+| its own counters | the provider's `X-RateLimit-Remaining` / `-Reset` are the truth: at 0, every bucket overflows until reset |
+
+**How it works.** Before each call the hook counts the request under its
+requested alias and finds its bucket (exact alias, or a `prefix/*` alias). Over
+the bucket's limit, `data["model"]` becomes the bucket's local fallback.
+Vision aliases are counted but never rewritten. A probe (`disable_fallbacks`)
+goes to the `probes` bucket and, over the limit, gets an immediate
+`mock_response`: a probe must never load the queue it measures. After each
+call, every attempt to the free tier is counted, **failed ones too** (the
+provider counts them), and the `X-RateLimit-*` headers are read from the
+response or from the body of a 429. Buckets are derived from per-alias
+counters, so re-shaping the table at noon keeps the morning's counts. On any
+internal error the request goes through unchanged.
+
+An optional monthly hard stop covers paid aliases: `paid.aliases` maps each one
+to a free alias, `response_cost` is summed per UTC month, and over
+`budget_usd - margin_usd` the paid alias is rewritten to its free fallback.
+
+**Install.**
+
+```bash
+cp daily_buckets.py examples/daily_buckets.example.json /path/to/litellm/   # edit the JSON
+export DAILY_BUCKETS_CONFIG=/path/to/litellm/daily_buckets.example.json DAILY_BUCKETS_STATE=/var/lib/daily-buckets/state.json
+# in the LiteLLM config: litellm_settings: callbacks: [gateway_hook.proxy_handler_instance, daily_buckets.proxy_handler_instance]
+```
+
+The host section is picked by `DAILY_BUCKETS_HOST`, else the hostname, else
+`"default"`. The state file (`DAILY_BUCKETS_STATE`) is written atomically on
+every request and says, per alias and per bucket, who consumed what today.
+
+**Witnesses.** `python -I test_daily_buckets.py` runs 34 witnesses (rewrite,
+vision, probes, UTC reset, re-shaped table, 429 headers, provider reset,
+`prefix/*`, paid hard stop, the hook end to end, an internal error), then
+breaks 11 guards on purpose and requires a witness to turn red for each.
+
+**Limits, stated.**
+
+- **Counters are per host**, in a local file; this is not a distributed
+  counter. The split between hosts is in the table, and the provider's
+  headers are the only shared truth.
+- **The provider counts more than the gateway sees** (calls made outside the
+  gateway, retries inside a provider). Keep a margin between the sum of the
+  limits and the quota.
+- **The quota values are measured, and dated**: 1000 requests per UTC day on
+  the OpenRouter free tier, and its `X-RateLimit-*` headers as observed between
+  23 and 28 November 2026. Providers change these; re-check yours.
+- **A local fallback is a different model.** Answers degrade instead of
+  stopping; that is the trade-off we chose.
+
+Licence: MIT, like the rest of this repository.
+<!-- /aaaa-os:bloc seaux-quota -->
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,24 @@
+{
+ "_comment": "One free quota of 1000 requests per UTC day, shared by two hosts. Limits sum to 950: 50 left as margin for retries the provider counts and the gateway does not see.",
+ "daily_quota": 1000,
+ "local": ["local-small", "local-large"],
+ "vision": ["vision-free"],
+ "paid": {
+  "budget_usd": 10,
+  "margin_usd": 0.10,
+  "aliases": {"chat-paid": "chat-free"}
+ },
+ "hosts": {
+  "host-a": {
+   "chat":   {"limit": 300, "fallback": "local-small", "aliases": ["chat-free", "vision-free"]},
+   "agents": {"limit": 220, "fallback": "local-small", "aliases": ["agent-free", "agent-free-2"]},
+   "batch":  {"limit": 100, "fallback": "local-large", "aliases": ["batch-free", "bench/*"]},
+   "probes": {"limit": 30,  "fallback": "local-small", "aliases": []}
+  },
+  "host-b": {
+   "batch":  {"limit": 250, "fallback": "local-large", "aliases": ["batch-free", "batch-free-2", "jobs/*"]},
+   "chat":   {"limit": 30,  "fallback": "local-small", "aliases": ["chat-free", "agent-free"]},
+   "probes": {"limit": 20,  "fallback": "local-small", "aliases": []}
+  }
+ }
+}
