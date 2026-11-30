@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the metadata from this file."
+type: software
+title: "group-bot-gateway: scoped memory and honest output filtering for LLM chat bots in groups"
+abstract: "LiteLLM proxy hook and MCP server for chat bots in groups: three-scope memory (person, group, shared) whose scope is signed by the gateway, never chosen by the model; automatic recall; document routing; and an output filter that turns a tool call written as text into an honest admission."
+authors:
+  - name: "AAAA Coalition"
+repository-code: "https://github.com/AAAA-Coalition/group-bot-gateway"
+url: "https://github.com/AAAA-Coalition/group-bot-gateway"
+license: MIT
+keywords:
+  - "ai-agents"
+  - "chatbot"
+  - "conversational-ai"
+  - "group-chat"
+  - "guardrails"
+  - "litellm"
+  - "llm-gateway"
+  - "llm-memory"
+  - "mcp"
+  - "model-context-protocol"
+  - "privacy"
+  - "python"
+  - "telegram-bot"
+  - "tool-calling"

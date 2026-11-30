@@ -1,0 +1,37 @@
+{
+  "title": "group-bot-gateway: scoped memory and honest output filtering for LLM chat bots in groups",
+  "upload_type": "software",
+  "description": "<p>LiteLLM proxy hook and MCP server for chat bots in groups: three-scope memory (person, group, shared) whose scope is signed by the gateway, never chosen by the model; automatic recall; document routing; and an output filter that turns a tool call written as text into an honest admission.</p><p>Source: <a href=\"https://github.com/AAAA-Coalition/group-bot-gateway\">https://github.com/AAAA-Coalition/group-bot-gateway</a></p>",
+  "creators": [
+    {
+      "name": "AAAA Coalition"
+    }
+  ],
+  "access_right": "open",
+  "license": "mit",
+  "keywords": [
+    "ai-agents",
+    "chatbot",
+    "conversational-ai",
+    "group-chat",
+    "guardrails",
+    "litellm",
+    "llm-gateway",
+    "llm-memory",
+    "mcp",
+    "model-context-protocol",
+    "privacy",
+    "python",
+    "telegram-bot",
+    "tool-calling"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AAAA-Coalition/group-bot-gateway",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}
